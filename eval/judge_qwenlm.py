@@ -42,18 +42,28 @@ PROMPT_TEMPLATE = (
 )
 
 
-def extract_first_option(text):
-    if not text:
+def extract_explicit_option(answer):
+    if not isinstance(answer, str):
         return ""
-    match = re.search(r"\(([A-Z])\)", text)
-    if match:
-        return match.group(1)
-    match = re.search(r"([A-Z])[\.\)\s]", text)
-    if match:
-        return match.group(1)
-    match = re.search(r"([A-Z])", text)
-    if match:
-        return match.group(1)
+
+    text = answer.strip()
+    text = re.sub(r"\A<think>.*?</think>\s*", "", text, count=1, flags=re.S)
+    tagged = re.fullmatch(r"<answer>\s*(.*?)\s*</answer>", text, flags=re.S)
+    if tagged:
+        text = tagged.group(1)
+
+    text = re.sub(
+        r"\A(?:final[ \t]+answer|answer|最终答案|答案)[ \t]*[:：]\s*",
+        "",
+        text,
+        count=1,
+        flags=re.I,
+    ).strip()
+    if text.startswith("**") and text.endswith("**"):
+        text = text[2:-2].strip()
+
+    if re.fullmatch(r"(?:[A-F][.)]?|\([A-F]\)\.?|\[[A-F]\]\.?)", text, flags=re.I):
+        return text.strip("()[].").upper()
     return ""
 
 
@@ -97,12 +107,6 @@ def mmvp_extract(text):
     if match:
         return f"({match.group(1)})"
     return ""
-
-
-def first_letter_match(gt, answer):
-    gt_val = extract_mcq_option(gt)
-    pred_val = extract_first_option(answer)
-    return bool(gt_val and pred_val and gt_val == pred_val)
 
 
 def extract_answer(model_answer_raw):
@@ -227,6 +231,20 @@ def main():
         gt = item["response"]
         item["extracted_answer"] = extracted_answer
 
+        gt_option = extract_mcq_option(gt) if is_mcq else ""
+        if gt_option:
+            # Keep the full response so conflicting answers reach the LLM judge.
+            pred_option = extract_explicit_option(model_answer_raw)
+            if pred_option:
+                item["judge"] = "Yes" if pred_option == gt_option else "No"
+                item["judge_source"] = "explicit_mcq_option"
+            else:
+                prompt_lists.append(
+                    PROMPT_TEMPLATE.format(gt=gt, response=model_answer_raw.strip(), question=question)
+                )
+                to_llm_indices.append(i)
+            continue
+
         is_correct = False
 
         if is_pope:
@@ -250,19 +268,9 @@ def main():
             except Exception:
                 is_correct = False
 
-        is_letter_correct = False
-        if not is_correct and is_mcq:
-            try:
-                is_letter_correct = first_letter_match(gt, extracted_answer)
-            except Exception:
-                is_letter_correct = False
-
         if is_correct and "judge" not in item:
             item["judge"] = "Yes"
             item["judge_source"] = "mathruler"
-        elif is_letter_correct:
-            item["judge"] = "Yes"
-            item["judge_source"] = "first letter"
         else:
             prompt = PROMPT_TEMPLATE.format(gt=gt, response=extracted_answer, question=question)
             to_llm_indices.append(i)
