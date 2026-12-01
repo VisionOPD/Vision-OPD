@@ -1,6 +1,6 @@
 # [NeurIPS 2026] Vision-OPD
 
-**Vision-OPD: Learning to See Fine-Grained Details for Multimodal LLMs via On-Policy Self-Distillation (Among the top 15 most-cited NeurIPS 2026 papers)**
+Vision-OPD: Learning to See Fine-Grained Details for Multimodal LLMs via On-Policy Self-Distillation (Among the **top 15 most-cited NeurIPS 2026 papers**)
 
 <p align="center">
 📃 <a href="https://arxiv.org/pdf/2605.18740" target="_blank">Paper</a> | 
@@ -57,6 +57,8 @@ bash eval/run_eval.sh
 Supported benchmarks: `vstar`, `zoombench`, `hrbench-4k`, `hrbench-8k`, `mme-realworld`, `mme-realworld-cn`, `mme-realworld-lite`, `visualprobe`, `mmvp`, `cv-bench`, `mmstar`, `pope`.
 
 The evaluation script runs inference via the OpenAI-compatible API. Judge configuration can be set via `JUDGE_API_BASE` / `JUDGE_MODEL_PATH` environment variables. We use `openai/gpt-oss-120b` as the judge model. Other powerful models like Qwen3.5 or closed-source models are also recommended.
+
+For multiple-choice questions with a lettered answer key, the evaluator now reads explicit choices such as `Answer: D` as `D` and sends ambiguous responses to the LLM judge. Thanks to @NeilHnxTcc for reporting the grading bug in [Issue #15](https://github.com/VisionOPD/Vision-OPD/issues/15).
 
 To evaluate Qwen3.5 models as baselines, set `ENABLE_THINKING=False` to run in non-thinking mode, for example:
 
