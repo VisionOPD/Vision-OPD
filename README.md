@@ -94,6 +94,8 @@ bash scripts/run_vision_opd.sh
 
 Key hyperparameters can be edited at the top of the script. See the script for the full configuration.
 
+`ROLLOUT_N` controls how many student rollouts are sampled per prompt. We used `ROLLOUT_N=8` for both Vision-OPD and the OPSD baseline in the paper. However, setting `ROLLOUT_N=1` yielded the average across V* Bench/ZoomBench/HR-Bench-4K/HR-Bench-8K/MME-RW-EN/MME-RW-CN only 0.38 points lower, and achieves a roughly 6× training speedup. Therefore, `ROLLOUT_N=1` is sufficient for Vision-OPD.
+
 ### 3. Merge Checkpoints
 
 After training, merge the FSDP-sharded checkpoint into a standard HuggingFace model:
