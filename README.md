@@ -1,6 +1,6 @@
 # [NeurIPS 2026] Vision-OPD
 
-Vision-OPD: Learning to See Fine-Grained Details for Multimodal LLMs via On-Policy Self-Distillation (Among the **top 15 most-cited NeurIPS 2026 papers**)
+Vision-OPD: Learning to See Fine-Grained Details for Multimodal LLMs via On-Policy Self-Distillation (Among the **top 10 most-cited NeurIPS 2026 papers**)
 
 <p align="center">
 📃 <a href="https://arxiv.org/pdf/2605.18740" target="_blank">Paper</a> | 
